@@ -1,0 +1,13 @@
+{
+  "name": "discover-your-lookalike",
+  "version": "9.0.0",
+  "description": "Discover Your Lookalike web application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "sqlite3": "^5.1.7"
+  }
+}

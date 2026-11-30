@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اكتشف شبيهك</title>
+  <style>
+    :root {
+      --bg-pink: #fff0f6;
+      --bg-pink-2: #ffe2ee;
+      --card-bg: #ffffff;
+      --accent: #d6336c;
+      --accent-dark: #a61e4d;
+      --accent-soft: #fff5f8;
+      --text: #2b1922;
+      --muted: #7a5c6b;
+      --border: #f2c4d6;
+      --danger-bg: #fff0f3;
+      --danger-text: #b02a37;
+      --danger-border: #f5c2c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: linear-gradient(155deg, var(--bg-pink-2) 0%, var(--bg-pink) 55%, #fff9fb 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .heart-float {
+      position: absolute;
+      bottom: -30px;
+      color: rgba(214, 51, 108, 0.16);
+      font-size: 20px;
+      animation: floatUp linear infinite;
+    }
+
+    .heart-float:nth-child(1) { left: 8%; animation-duration: 11s; animation-delay: 0s; font-size: 18px; }
+    .heart-float:nth-child(2) { left: 24%; animation-duration: 14s; animation-delay: 2s; font-size: 24px; }
+    .heart-float:nth-child(3) { left: 45%; animation-duration: 12s; animation-delay: 4s; font-size: 16px; }
+    .heart-float:nth-child(4) { left: 68%; animation-duration: 15s; animation-delay: 1s; font-size: 22px; }
+    .heart-float:nth-child(5) { left: 86%; animation-duration: 13s; animation-delay: 3s; font-size: 19px; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 470px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 16px 38px rgba(214, 51, 108, 0.14);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      margin: 0 auto 10px;
+    }
+
+    .center { text-align: center; }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      text-align: center;
+      color: var(--accent-dark);
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 14px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    input, select {
+      border: 1px solid #e6b8ca;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(214, 51, 108, 0.14);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 14px 0 18px;
+      line-height: 1.55;
+    }
+
+    .consent input {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    button {
+      background: linear-gradient(135deg, #ec487e, var(--accent));
+      color: #fff;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.96; }
+    button:active { transform: scale(0.99); }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--accent-dark);
+      border: 1px solid var(--border);
+    }
+
+    .subtle-log-wrap {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .subtle-log-link {
+      display: inline-block;
+      background: transparent;
+      border: none;
+      width: auto;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: normal;
+      color: rgba(122, 92, 107, 0.45);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: color 0.2s, opacity 0.2s;
+    }
+
+    .subtle-log-link:hover {
+      color: rgba(166, 30, 77, 0.78);
+      opacity: 1;
+    }
+
+    .error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .result-box {
+      display: none;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .result-title {
+      font-weight: bold;
+      color: var(--accent-dark);
+      font-size: 17px;
+      margin-bottom: 12px;
+    }
+
+    .result-item {
+      background: #fff;
+      border: 1px solid #f7dce6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-panel {
+      display: none;
+      margin-top: 6px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      flex: 1;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .stat-num {
+      display: block;
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--accent-dark);
+      margin-top: 3px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 540px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f7dce6;
+      text-align: right;
+    }
+
+    th {
+      background: #ffe8f0;
+      color: var(--accent-dark);
+    }
+
+    .small-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      width: auto;
+      border-radius: 8px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar button {
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 18px; border-radius: 20px; }
+      h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-bg" aria-hidden="true">
+    <span class="heart-float">♡</span>
+    <span class="heart-float">♥</span>
+    <span class="heart-float">♡</span>
+    <span class="heart-float">♥</span>
+    <span class="heart-float">♡</span>
+  </div>
+
+  <main class="card">
+    <section id="visitorView">
+      <div class="center">
+        <span class="badge">لحظة لطيفة ومميزة ♡</span>
+      </div>
+      <h1>اكتشف شبيهك</h1>
+      <p class="subtitle">
+        بين التفاصيل الصغيرة قد يجمعك رقم واحد واسم عراقي قريب بشبيهك اللطيف
+      </p>
+
+      <div id="errorBox" class="error"></div>
+
+      <form id="lookalikeForm" novalidate>
+        <div class="field">
+          <label for="fullName">الاسم الكامل</label>
+          <input
+            id="fullName"
+            type="text"
+            placeholder="مثال: علي حسن أو زينب محمد"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field">
+          <label for="carrier">شركة الاتصال</label>
+          <select id="carrier">
+            <option value="">اختر شركة الاتصال</option>
+            <option value="asiacell">آسياسيل (077)</option>
+            <option value="zain">زين (078 / 079)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="phone">رقم الهاتف العراقي</label>
+          <input
+            id="phone"
+            type="tel"
+            inputmode="numeric"
+            maxlength="11"
+            placeholder="07712345678"
+          />
+          <div class="hint">11 رقماً إنجليزياً يبدأ بـ 077 أو 078 أو 079</div>
+        </div>
+
+        <div class="consent">
+          <input id="consent" type="checkbox" />
+          <label for="consent" style="margin: 0; font-weight: normal;">
+            أوافق على حفظ اسمي الكامل ورقم هاتفي وشركة الاتصال والنتيجة المولّدة لعرض النتيجة ضمن الموقع.
+          </label>
+        </div>
+
+        <button type="submit" id="submitBtn">اكتشف شبيهي ♡</button>
+      </form>
+
+      <div class="subtle-log-wrap">
+        <button type="button" id="openRecordsBtn" class="subtle-log-link">السجل</button>
+      </div>
+
+      <div id="resultBox" class="result-box">
+        <div class="result-title">تم العثور على شبيهك ♡</div>
+        <div class="result-item">
+          <span>الاسم المشابه:</span>
+          <strong id="resName"></strong>
+        </div>
+        <div class="result-item">
+          <span>الرقم المشابه:</span>
+          <strong id="resPhone" dir="ltr"></strong>
+        </div>
+        <div class="result-item">
+          <span>الشركة:</span>
+          <strong id="resCarrier"></strong>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" id="againBtn">بحث مرة أخرى</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="adminPanel" class="admin-panel">
+      <h1>سجل التسجيلات</h1>
+      <p class="subtitle">عرض وإدارة التسجيلات المحفوظة في قاعدة البيانات</p>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          إجمالي السجلات
+          <span id="statTotal" class="stat-num">0</span>
+        </div>
+        <div class="stat-box">
+          آسياسيل (077)
+          <span id="statAsia" class="stat-num">0</span>
+        </div>
+        <div class="stat-box">
+          زين (078/079)
+          <span id="statZain" class="stat-num">0</span>
+        </div>
+      </div>
+
+      <input id="searchInput" type="text" placeholder="ابحث بالاسم أو الرقم..." />
+
+      <div class="toolbar">
+        <button type="button" id="exportCsvBtn" class="small-btn">تصدير CSV</button>
+        <button type="button" id="exitAdminBtn" class="small-btn btn-secondary">العودة</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الاسم</th>
+              <th>الرقم</th>
+              <th>الشركة</th>
+              <th>الشبيه</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('lookalikeForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const fullNameInput = document.getElementById('fullName');
+    const carrierSelect = document.getElementById('carrier');
+    const phoneInput = document.getElementById('phone');
+    const consentInput = document.getElementById('consent');
+    const errorBox = document.getElementById('errorBox');
+    const resultBox = document.getElementById('resultBox');
+    const visitorView = document.getElementById('visitorView');
+    const adminPanel = document.getElementById('adminPanel');
+    const recordsBody = document.getElementById('recordsBody');
+    const searchInput = document.getElementById('searchInput');
+
+    let allRecords = [];
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = 'block';
+    }
+
+    function hideError() {
+      errorBox.textContent = '';
+      errorBox.style.display = 'none';
+    }
+
+    phoneInput.addEventListener('input', () => {
+      phoneInput.value = phoneInput.value.replace(/[^0-9]/g, '').slice(0, 11);
+    });
+
+    function updateStats(rows) {
+      document.getElementById('statTotal').textContent = rows.length;
+      document.getElementById('statAsia').textContent = rows.filter(r => r.carrier === 'asiacell').length;
+      document.getElementById('statZain').textContent = rows.filter(r => r.carrier === 'zain').length;
+    }
+
+    function renderRecords(rows) {
+      updateStats(allRecords);
+      recordsBody.innerHTML = '';
+      if (!rows.length) {
+        recordsBody.innerHTML = `<tr><td colspan="6" class="empty-msg">لا توجد تسجيلات حالياً.</td></tr>`;
+        return;
+      }
+      rows.forEach((row) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${row.id}</td>
+          <td>${row.full_name}</td>
+          <td dir="ltr">${row.phone}</td>
+          <td>${row.carrier === 'asiacell' ? 'آسياسيل' : 'زين'}</td>
+          <td>${row.similar_name} (${row.similar_phone})</td>
+          <td><button type="button" class="small-btn" onclick="deleteRecord(${row.id})">حذف</button></td>
+        `;
+        recordsBody.appendChild(tr);
+      });
+    }
+
+    async function loadAdminRecords() {
+      hideError();
+      try {
+        const res = await fetch('/api/records');
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || 'تعذر فتح السجل.');
+          return;
+        }
+        allRecords = Array.isArray(data.records) ? data.records : [];
+        searchInput.value = '';
+        renderRecords(allRecords);
+        visitorView.style.display = 'none';
+        adminPanel.style.display = 'block';
+      } catch (err) {
+        showError('تعذر الاتصال بالخادم لعرض السجل. تأكد من تشغيل الخادم.');
+      }
+    }
+
+    document.getElementById('openRecordsBtn').addEventListener('click', loadAdminRecords);
+
+    window.deleteRecord = async function (id) {
+      try {
+        const res = await fetch(`/api/records/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+          allRecords = allRecords.filter((r) => r.id !== id);
+          const q = searchInput.value.trim().toLowerCase();
+          const filtered = q
+            ? allRecords.filter((r) =>
+                r.full_name.toLowerCase().includes(q) ||
+                r.phone.includes(q) ||
+                r.similar_name.toLowerCase().includes(q)
+              )
+            : allRecords;
+          renderRecords(filtered);
+        }
+      } catch (err) {
+        showError('تعذر حذف السجل.');
+      }
+    };
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allRecords.filter((r) =>
+        r.full_name.toLowerCase().includes(q) ||
+        r.phone.includes(q) ||
+        r.similar_name.toLowerCase().includes(q)
+      );
+      renderRecords(filtered);
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const header = 'id,full_name,carrier,phone,similar_name,similar_phone,created_at\n';
+      const lines = allRecords.map((r) =>
+        [r.id, r.full_name, r.carrier, r.phone, r.similar_name, r.similar_phone, r.created_at]
+          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+          .join(',')
+      );
+      const blob = new Blob(['\uFEFF' + header + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'submissions.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('exitAdminBtn').addEventListener('click', () => {
+      adminPanel.style.display = 'none';
+      visitorView.style.display = 'block';
+      fullNameInput.value = '';
+      hideError();
+    });
+
+    document.getElementById('againBtn').addEventListener('click', () => {
+      resultBox.style.display = 'none';
+      form.style.display = 'block';
+      form.reset();
+      hideError();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+
+      const nameVal = fullNameInput.value.trim();
+      const carrierVal = carrierSelect.value;
+      const phoneVal = phoneInput.value.trim();
+
+      if (!consentInput.checked) {
+        showError('يرجى الموافقة على حفظ البيانات أولاً.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: nameVal,
+            carrier: carrierVal,
+            phone: phoneVal
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || 'حدث خطأ في الإرسال.');
+          return;
+        }
+
+        document.getElementById('resName').textContent = data.similarName;
+        document.getElementById('resPhone').textContent = data.similarPhone;
+        document.getElementById('resCarrier').textContent =
+          data.carrier === 'asiacell' ? 'آسياسيل' : 'زين';
+
+        form.style.display = 'none';
+        resultBox.style.display = 'block';
+      } catch (err) {
+        showError('تعذر الاتصال بالخادم. تأكد من تشغيل خادم Node.js.');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
